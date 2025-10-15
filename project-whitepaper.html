@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whitepaper: Tastaturinteraktion und Labyrinthgenerierung</title>
+    <style>
+        body {
+            font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: #2c3e50;
+            margin-top: 1.5em;
+            margin-bottom: 0.8em;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+        h2 {
+            font-size: 1.8em;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 3em;
+        }
+        h3 {
+            font-size: 1.4em;
+            margin-top: 2em;
+        }
+        p {
+            margin-bottom: 1em;
+            text-align: justify;
+        }
+        ul {
+            list-style-type: disc;
+            margin-left: 20px;
+            margin-bottom: 1em;
+        }
+        ol {
+            list-style-type: decimal;
+            margin-left: 20px;
+            margin-bottom: 1em;
+        }
+        li {
+            margin-bottom: 0.5em;
+        }
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        code {
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            background-color: #ecf0f1;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+            margin-bottom: 1.5em;
+        }
+        .header-info {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 0.9em;
+            color: #555;
+        }
+        .header-info p {
+            margin: 5px 0;
+            text-align: center;
+        }
+        .section-title {
+            margin-top: 40px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            font-size: 0.8em;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 1. Titelseite -->
+        <h1>Whitepaper: Tastaturinteraktion und Labyrinthgenerierung</h1>
+        <div class="header-info">
+            <p><strong>Version / Veröffentlichungsdatum:</strong> 1.0 / 2025-10-14</p>
+            <p><strong>Autor(en):</strong> Mermaid Architect AI</p>
+            <p><strong>Lizenz / Zugriffsinformationen:</strong> KeyboardJS unter BSD-Lizenz (siehe <a href="https://raw.github.com/RobertWHurst/KeyboardJS/master/license.txt">license.txt</a>); Labyrinthgenerierung ohne explizite Lizenz, implizit zur Nutzung im Projekt.</p>
+        </div>
+
+        <!-- 2. Executive Summary -->
+        <h2 class="section-title">2. Executive Summary</h2>
+        <p>Dieses Whitepaper stellt zwei unabhängige, aber potenziell komplementäre JavaScript-Komponenten vor: eine robuste Bibliothek zur Tastaturinteraktion (KeyboardJS) und einen Algorithmus zur Generierung von quadratischen Labyrinthen. KeyboardJS bietet eine plattformübergreifende API zur Bindung von einzelnen Tasten und Tastenkombinationen an Callback-Funktionen, einschließlich der Unterstützung für Achsen-Bindungen, die für spielähnliche Steuerungen nützlich sind. Der Labyrinthgenerator implementiert einen rekursiven Backtracking-Algorithmus zur Erzeugung von perfekten Labyrinthen beliebiger quadratischer Dimension.</p>
+        <p>Das Projekt wurde konzipiert, um Entwicklern leistungsstarke Werkzeuge für die Implementierung komplexer Benutzereingaben und dynamischer Inhaltsgenerierung in browserbasierten Anwendungen bereitzustellen. KeyboardJS adressiert die Herausforderungen der konsistenten Tastaturereignisbehandlung über verschiedene Browser hinweg und vereinfacht die Definition von Tastenkürzeln und Steuerungsschemata. Der Labyrinthgenerator bietet eine effiziente Methode zur Erstellung prozedural generierter Umgebungen, die in Spielen, Simulationen oder als visuelle Rätsel eingesetzt werden können. Die Zielgruppe umfasst Webentwickler, Spieleentwickler und Forscher, die interaktive und dynamische Webanwendungen erstellen möchten.</p>
+
+        <!-- 3. Problemstellung -->
+        <h2 class="section-title">3. Problemstellung</h2>
+        <p>Die Entwicklung interaktiver Webanwendungen, insbesondere solcher, die komplexe Tastatureingaben oder dynamisch generierte Inhalte erfordern, steht vor mehreren Herausforderungen. Im Bereich der Tastaturinteraktion ist die plattformübergreifende Konsistenz der Ereignisbehandlung oft schwierig. Unterschiedliche Browser und Betriebssysteme können Tastaturereignisse unterschiedlich interpretieren oder handhaben, was zu inkonsistentem Verhalten führt. Die manuelle Verwaltung von aktiven Tasten, Tastenkombinationen und deren Lebenszyklen kann schnell zu fehleranfälligem und schwer wartbarem Code führen. Eine robuste Abstraktionsschicht, die diese Komplexität kapselt und eine einfache, deklarative API bietet, ist daher von großem Nutzen.</p>
+        <p>Parallel dazu besteht in vielen interaktiven Anwendungen, von Lernspielen bis hin zu Simulationen, der Bedarf an prozedural generierten, komplexen Strukturen wie Labyrinthen. Die manuelle Erstellung solcher Inhalte ist zeitaufwändig und skaliert schlecht. Ein effizienter und zuverlässiger Algorithmus zur automatischen Generierung von Labyrinthen, der eine hohe Variabilität und Qualität gewährleistet, kann die Entwicklungszeit erheblich verkürzen und die Wiederspielbarkeit von Anwendungen erhöhen. Die Kombination dieser beiden Problemstellungen in einem Projekt ermöglicht die Schaffung von Anwendungen, die sowohl reichhaltige Interaktionsmöglichkeiten als auch dynamische, sich ständig ändernde Umgebungen bieten.</p>
+
+        <!-- 4. Systemarchitektur und Funktionsweise -->
+        <h2 class="section-title">4. Systemarchitektur und Funktionsweise</h2>
+        <p>Das vorliegende Projekt besteht aus zwei primären, lose gekoppelten Modulen: KeyboardJS für die Tastaturereignisbehandlung und einem Modul zur Labyrinthgenerierung. Die Architektur ist modular aufgebaut und ermöglicht die unabhängige Nutzung oder Integration der Komponenten.</p>
+
+        <h3>4.1. KeyboardJS-Modul</h3>
+        <p>Das KeyboardJS-Modul ist als eigenständige JavaScript-Bibliothek konzipiert, die im Browser-Kontext oder als AMD-Modul geladen werden kann. Es folgt einem ereignisgesteuerten Paradigma und verwaltet den Zustand der aktuell gedrückten Tasten.</p>
+        <ul>
+            <li><strong>Polyfills:</strong> Die Bibliothek beginnt mit der Implementierung von Polyfills für <code>addEventListener</code>/<code>attachEvent</code> und <code>Array.prototype.indexOf</code>, um eine breite Browserkompatibilität, insbesondere mit älteren Internet Explorer-Versionen, zu gewährleisten.</li>
+            <li><strong>Tasten-Mapping (<code>locals</code>):</strong> Ein internes Objekt <code>locals['us']</code> speichert eine umfassende Zuordnung von Tastenbezeichnungen (z.B. "enter", "shift", "a", "f1") zu ihren entsprechenden JavaScript <code>keyCode</code>-Werten. Dies ermöglicht eine intuitive, sprachbasierte Tastenreferenzierung. Es gibt auch Funktionen zum Hinzufügen und Ändern von Lokalisierungen (<code>addLocale</code>, <code>setLocale</code>).</li>
+            <li><strong>Zustandsverwaltung:</strong>
+                <ul>
+                    <li><code>activeKeys</code>: Ein Array, das alle aktuell gedrückten Tastenbezeichnungen speichert.</li>
+                    <li><code>activeBindings</code>: Ein Objekt, das die aktuell aktiven Tastenkombinations-Bindungen speichert.</li>
+                    <li><code>keyBindingGroups</code>: Ein Array von Arrays, das alle registrierten Tastenkombinations-Bindungen nach der Anzahl der Tasten in der Kombination gruppiert. Dies optimiert die Abfrage aktiver Bindungen.</li>
+                </ul>
+            </li>
+            <li><strong>Ereignis-Listener:</strong>
+                <ul>
+                    <li><code>keydown</code>-Handler: Bei jedem Tastendruck wird der <code>keyCode</code> des Ereignisses mit den definierten Tasten-Mappings abgeglichen. Die entsprechende Tastenbezeichnung wird zu <code>activeKeys</code> hinzugefügt, falls sie noch nicht vorhanden ist. Anschließend wird <code>executeActiveKeyBindings</code> aufgerufen, um passende Callbacks auszuführen.</li>
+                    <li><code>keyup</code>-Handler: Bei jedem Loslassen einer Taste wird die entsprechende Tastenbezeichnung aus <code>activeKeys</code> entfernt. Anschließend wird <code>pruneActiveKeyBindings</code> aufgerufen, um End-Callbacks für nicht mehr aktive Bindungen auszuführen.</li>
+                    <li><code>blur</code>-Handler (Fenster): Wenn das Browserfenster den Fokus verliert, werden alle <code>activeKeys</code> geleert, um den Zustand zurückzusetzen und unerwünschte "hängende" Tasten zu vermeiden.</li>
+                </ul>
+            </li>
+            <li><strong>Bindungslogik:</strong>
+                <ul>
+                    <li><code>queryActiveBindings()</code>: Durchsucht <code>keyBindingGroups</code> und <code>activeKeys</code>, um alle aktuell aktiven Tastenkombinations-Bindungen zu identifizieren. Es priorisiert längere Kombinationen.</li>
+                    <li><code>executeActiveKeyBindings(event)</code>: Iteriert über die aktiven Bindungen, führt deren <code>callback</code>-Funktionen aus und markiert verwendete Tasten als "spent", um zu verhindern, dass eine Taste mehrere Bindungen gleichzeitig auslöst, es sei denn, die Bindungen sind disjunkt.</li>
+                    <li><code>pruneActiveKeyBindings(event)</code>: Überprüft, welche der zuvor aktiven Bindungen nicht mehr aktiv sind (z.B. weil eine Taste losgelassen wurde) und führt deren <code>endCallback</code>-Funktionen aus.</li>
+                </ul>
+            </li>
+            <li><strong>API:</strong> Die öffentliche API umfasst <code>bind.key</code> (für einzelne Tasten/Kombinationen), <code>bind.axis</code> (für richtungsbasierte Eingaben mit Intervall-Polling), <code>unbind.key</code> (zum Entfernen von Bindungen), <code>activeKeys</code> (zum Abrufen der aktuell gedrückten Tasten) und <code>locale.add</code>/<code>locale.set</code>.</li>
+        </ul>
+
+        <h3>4.2. Labyrinthgenerierungs-Modul</h3>
+        <p>
+            Das Modul wurde zu einem umfassenden Werkzeugkasten ausgebaut. Neben der weiterhin vorhandenen
+            Legacy-Funktion <code>generateSquareMaze</code> steht nun das globale Objekt <code>MazeGenerator</code>
+            bereit, das mehrere Algorithmen, Analyse- und Visualisierungshilfen bündelt.
+        </p>
+        <ul>
+            <li><strong>Mehrere Algorithmen:</strong> <code>generateDepthFirst</code> (Backtracking), <code>generatePrim</code> (Prim), <code>generateKruskal</code> (Minimum-Spanning-Tree) und <code>generateEller</code> (Streaming) erlauben es, unterschiedliche Labyrinthcharakteristika zu erzeugen. Parameter wie <code>width</code>/<code>height</code> werden bei Bedarf auf ungerade Werte angehoben.</li>
+            <li><strong>Hexagonale Topologie:</strong> <code>generateHex</code> erstellt Labyrinthe auf einer hexagonalen Gitterstruktur und liefert die Verbindungen zwischen axialen Koordinaten.</li>
+            <li><strong>High-Level-Builder:</strong> <code>MazeGenerator.build(options)</code> kapselt die Generierung und kann optional Start-/Endpunkte bestimmen, den kürzesten Pfad berechnen oder eine ASCII-Darstellung erzeugen.</li>
+            <li><strong>Analysefunktionen:</strong> <code>chooseEndpoints</code>, <code>solve</code> und <code>longestPath</code> unterstützen Feature-Ideen wie automatische Zielsetzung, Hilfesysteme oder Schwierigkeitsmetriken.</li>
+            <li><strong>Visualisierung:</strong> Mit <code>drawOnCanvas</code> lässt sich ein Labyrinth schnell auf einem HTML-Canvas darstellen, was Debugging und Prototyping erleichtert.</li>
+        </ul>
+
+        <h3>4.3. Systemarchitektur (Textuelle Beschreibung)</h3>
+        <p>Die Gesamtarchitektur ist als Client-Side-Anwendung im Browser konzipiert. KeyboardJS agiert als eine Low-Level-Eingabeschicht, die Tastaturereignisse abstrahiert und eine höherwertige API für die Anwendungslogik bereitstellt. Das Labyrinthgenerierungs-Modul ist eine reine Logikkomponente, die ein Datenmodell (das Labyrinth-Array) erzeugt. Diese beiden Komponenten sind nicht direkt voneinander abhängig, können aber in einer Anwendung kombiniert werden, beispielsweise in einem Labyrinthspiel, bei dem KeyboardJS die Spielerbewegung steuert und das Labyrinthmodul die Spielwelt generiert.</p>
+        <p><strong>Datenfluss:</strong></p>
+        <ol>
+            <li><strong>Tastaturereignisse:</strong> Browser löst <code>keydown</code>/<code>keyup</code>-Ereignisse aus.</li>
+            <li><strong>KeyboardJS-Ereignis-Handler:</strong> Fangen diese Ereignisse ab, aktualisieren den internen Zustand (<code>activeKeys</code>).</li>
+            <li><strong>Bindungs-Matching:</strong> <code>queryActiveBindings</code> identifiziert passende registrierte Tastenkombinationen.</li>
+            <li><strong>Callback-Ausführung:</strong> Die registrierten <code>callback</code>-Funktionen (und <code>endCallback</code>s) werden von KeyboardJS aufgerufen, die dann die Anwendungslogik (z.B. Spielerbewegung im Labyrinth) ausführen können.</li>
+            <li><strong>Labyrinthgenerierung:</strong> Über <code>MazeGenerator.build(...)</code> oder direkte Algorithmus-Aufrufe wird das Labyrinth-Datenmodell erzeugt und bei Bedarf sofort mit Start-/Endpunkten sowie Lösungsweg versehen.</li>
+            <li><strong>Anwendungslogik:</strong> Interpretiert das Labyrinth-Datenmodell (z.B. zur Darstellung auf einem Canvas) und reagiert auf die von KeyboardJS ausgelösten Ereignisse.</li>
+        </ol>
+        <p>Die Wahl von JavaScript als Implementierungssprache und die Ausführung im Browser sind durch die Natur von Webanwendungen bedingt. Die modulare Struktur ermöglicht eine einfache Integration in bestehende Projekte und fördert die Wiederverwendbarkeit der Komponenten.</p>
+
+        <h3>4.4. Inventar- und Shop-System</h3>
+        <p>Das neue Inventarsystem verknüpft Münzsammeln mit persistenten Spielerprofilen. Ein HUD-Zähler visualisiert den aktuellen Kontostand, während ein Overlay die Bestände an Bomben und Boostern auflistet.</p>
+        <ul>
+            <li><strong>Münzverwaltung:</strong> <code>addCoinsToPlayer</code> speichert gesammelte Münzen pro Profil und aktualisiert HUD, Inventar und Shop.</li>
+            <li><strong>Inventar-Overlay:</strong> Über Hotkey oder Menü abrufbar, zeigt verfügbare Bomben und Booster und erlaubt deren Aktivierung während des Spiels.</li>
+            <li><strong>Shop:</strong> <code>purchaseShopItem</code> ermöglicht den Tausch von Münzen gegen Bomben oder Booster und liefert unmittelbares Feedback.</li>
+            <li><strong>Bombe als Werkzeug:</strong> Ein ausgelöster Sprengsatz entfernt angrenzende Mauern, aktualisiert die Box2D-Kollisionswelt und eröffnet neue Wege.</li>
+        </ul>
+
+        <!-- 5. Evaluation und Testergebnisse -->
+        <h2 class="section-title">5. Evaluation und Testergebnisse</h2>
+        <p>Eine quantitative Evaluation mit spezifischen Metriken oder Benchmarks ist ohne eine explizite Testsuite oder Leistungsdaten im vorliegenden Code nicht möglich. Eine qualitative Bewertung der Systemstärken kann jedoch vorgenommen werden.</p>
+
+        <h3>5.1. KeyboardJS</h3>
+        <ul>
+            <li><strong>Robustheit:</strong> KeyboardJS zeigt eine hohe Robustheit durch die Implementierung von Polyfills für ältere Browser und die sorgfältige Verwaltung des Tastaturzustands (<code>activeKeys</code>, <code>activeBindings</code>). Der <code>blur</code>-Event-Handler trägt zur Stabilität bei, indem er den Zustand bei Fokusverlust zurücksetzt. Die Gruppierung von Bindungen nach Tastenanzahl (<code>keyBindingGroups</code>) ist ein Indikator für eine durchdachte Struktur, die potenzielle Fehlerquellen reduziert.</li>
+            <li><strong>Performance/Geschwindigkeit:</strong> Die Performance wird durch die effiziente Datenstruktur <code>keyBindingGroups</code> optimiert, die das Suchen nach aktiven Bindungen beschleunigt. Der <code>indexOf</code>-Aufruf in Arrays ist bei kleineren Mengen von aktiven Tasten und Bindungen schnell genug. Für sehr anspruchsvolle Echtzeitanwendungen mit extrem vielen Bindungen könnte eine Hash-basierte Suche noch performanter sein, ist aber für die meisten Webanwendungen nicht erforderlich. Die <code>bindAxis</code>-Funktion verwendet <code>setInterval</code> mit einer Frequenz von 1ms, was eine sehr reaktionsschnelle Achsensteuerung ermöglicht, aber auch eine konstante CPU-Last erzeugt, wenn Achsenbindungen aktiv sind.</li>
+            <li><strong>Benutzerfreundlichkeit (UX) für Entwickler:</strong> Die API ist intuitiv und deklarativ. Entwickler können Tastenkombinationen wie <code>'ctrl + x, ctrl + c'</code> einfach definieren. Die Trennung von <code>callback</code> und <code>endCallback</code> ermöglicht eine präzise Steuerung des Verhaltens bei Tastendruck und -loslassen. Die Unterstützung für Lokalisierungen (<code>addLocale</code>, <code>setLocale</code>) verbessert die Anpassbarkeit. In der Astray-Integration wird diese Flexibilität inzwischen genutzt, um Spielern im Einstellungsmenü eine persistente Umbelegung der Bewegungsrichtungen anzubieten.</li>
+        </ul>
+
+        <h3>5.2. Labyrinthgenerierung</h3>
+        <ul>
+            <li><strong>Robustheit:</strong> Alle implementierten Algorithmen erzeugen perfekte Labyrinthe und sind bewährte Verfahren. Durch die Disjoint-Set-Struktur (Kruskal) und iterative Ansätze (Prim, Eller) wird die Gefahr von Stack-Overflows reduziert.</li>
+            <li><strong>Performance/Geschwindigkeit:</strong> Entwickler können je nach Bedarf den passenden Algorithmus wählen: Backtracking für klassische Muster, Prim für "organische" Labyrinthe, Eller für sehr hohe Labyrinthe mit geringer Speicherlast. Die Hex-Variante nutzt eine Prim-Variante auf axialen Koordinaten.</li>
+            <li><strong>Benutzerfreundlichkeit (UX) für Entwickler:</strong> <code>MazeGenerator.build</code> bietet eine Ein-Funktions-Schnittstelle inklusive optionaler Start-/Endpunktberechnung, Lösungsweg und ASCII-Ausgabe. Einzelne Helper lassen sich weiterhin gezielt einsetzen.</li>
+            <li><strong>Neue Einsatzmöglichkeiten:</strong> Die Analysefunktionen erleichtern Features wie automatische Zielbestimmung, Hint-Systeme oder Balancing basierend auf dem längsten Pfad.</li>
+        </ul>
+
+        <!-- 6. Vergleich mit anderen Tools -->
+        <h2 class="section-title">6. Vergleich mit anderen Tools</h2>
+        <p>Die beiden Komponenten des Projekts adressieren unterschiedliche Problembereiche, können aber mit anderen Tools verglichen werden.</p>
+
+        <h3>6.1. KeyboardJS im Vergleich zu anderen Tastatur-Bibliotheken</h3>
+        <ul>
+            <li><strong>Vanilla JavaScript (manuelle Implementierung):</strong> Ohne eine Bibliothek müssten Entwickler <code>keydown</code>- und <code>keyup</code>-Ereignisse manuell abhören, den Zustand der gedrückten Tasten selbst verwalten, Tastenkombinationen parsen und Kollisionen behandeln. KeyboardJS abstrahiert all diese Komplexität, bietet eine konsistente API über Browser hinweg (dank Polyfills) und vereinfacht die Definition komplexer Bindungen erheblich.</li>
+            <li><strong>jQuery Hotkeys / Mousetrap:</strong> Ähnliche Bibliotheken wie jQuery Hotkeys oder Mousetrap bieten ebenfalls eine API zur Definition von Tastenkürzeln. KeyboardJS unterscheidet sich durch seine explizite Verwaltung von <code>activeKeys</code> und <code>activeBindings</code>, was eine präzisere Kontrolle über den Lebenszyklus von Tastenkombinationen (mit <code>endCallback</code>) ermöglicht. Die <code>bindAxis</code>-Funktion ist ein Alleinstellungsmerkmal, das direkt auf die Bedürfnisse von Spielsteuerungen zugeschnitten ist und in vielen anderen Bibliotheken nicht in dieser Form existiert. Die Unterstützung für Lokalisierungen ist ebenfalls ein Vorteil.</li>
+            <li><strong>Browser-native EventListener:</strong> Während moderne Browser eine gute Event-API bieten, erfordert die Handhabung von Tastenkombinationen, die Verwaltung des Zustands von Modifier-Tasten (Shift, Ctrl, Alt) und die Sicherstellung der Cross-Browser-Kompatibilität immer noch erheblichen Aufwand. KeyboardJS vereinfacht dies drastisch.</li>
+        </ul>
+
+        <h3>6.2. Labyrinthgenerierung im Vergleich zu anderen Ansätzen</h3>
+        <ul>
+            <li><strong>Manuelle Labyrinth-Erstellung:</strong> Die manuelle Erstellung von Labyrinthen ist für große oder dynamische Anwendungen nicht praktikabel. Die neuen Generatoren liefern schnell vielfältige Ergebnisse und lassen sich skriptgesteuert parametrisieren.</li>
+            <li><strong>Andere Labyrinth-Algorithmen:</strong> Statt sich auf einen Algorithmus zu beschränken, bündelt das Modul nun mehrere gängige Verfahren. Entwickler können gezielt das gewünschte Erscheinungsbild wählen, ohne zusätzliche Bibliotheken einbinden zu müssen.</li>
+            <li><strong>Bibliotheken für prozedurale Generierung:</strong> Größere Frameworks bieten zwar ähnliche Vielfalt, bringen aber oft Abhängigkeiten und komplexe APIs mit. <code>MazeGenerator</code> bleibt leichtgewichtig, liefert aber dennoch Komfortfunktionen wie Solver, Endpunktbestimmung und Canvas-Rendering.</li>
+            <li><strong>Alternative Topologien:</strong> Mit der hexagonalen Variante werden Einsatzszenarien abgedeckt, die klassische Gitternetze nicht bieten – etwa Roguelikes oder Puzzle-Spiele mit sechseckigen Tiles.</li>
+        </ul>
+        <p>KeyboardJS bleibt dank seiner ausgefeilten Zustandsverwaltung ein Alleinstellungsmerkmal für Eingabelogik. Das Labyrinthmodul ergänzt dies nun um einen flexiblen Generator-Baukasten, der unterschiedliche Algorithmen, Analysefunktionen und Visualisierung vereint.</p>
+
+        <!-- 7. Kernkonzepte und Innovationen -->
+        <h2 class="section-title">7. Kernkonzepte und Innovationen</h2>
+        <p>Die Kernkonzepte und Innovationen dieses Projekts liegen in der intelligenten Abstraktion und der Bereitstellung spezialisierter Funktionalitäten für spezifische Anwendungsfälle.</p>
+
+        <h3>7.1. KeyboardJS</h3>
+        <ul>
+            <li><strong>Zustandsbasiertes Tastatur-Management:</strong> Anstatt nur auf einzelne Tastendrücke zu reagieren, verfolgt KeyboardJS den Zustand aller aktuell gedrückten Tasten (<code>activeKeys</code>). Dies ermöglicht die zuverlässige Erkennung komplexer Tastenkombinationen und die präzise Ausführung von Callbacks beim Drücken <em>und</em> Loslassen einer Kombination (<code>callback</code> und <code>endCallback</code>). Dies ist entscheidend für Anwendungen, die persistente Aktionen basierend auf gedrückten Tasten erfordern, wie z.B. das Halten einer Bewegungstaste in einem Spiel.</li>
+            <li><strong>Priorisierung von Bindungen und "Spent Keys":</strong> Die Logik in <code>executeActiveKeyBindings</code>, die Bindungen nach der Anzahl der Tasten priorisiert und das Konzept der "spent keys" einführt, ist ein innovativer Ansatz zur Konfliktlösung. Längere, spezifischere Tastenkombinationen werden vor kürzeren, allgemeineren Kombinationen ausgeführt. Eine Taste, die bereits Teil einer ausgelösten Bindung war ("spent key"), kann nicht gleichzeitig eine andere Bindung auslösen, es sei denn, die Bindungen sind disjunkt. Dies verhindert unerwünschte Mehrfachauslösungen und sorgt für ein deterministisches Verhalten.</li>
+            <li><strong>Achsen-Bindungen (<code>bindAxis</code>):</strong> Die <code>bindAxis</code>-Funktion ist eine spezifische Innovation für Spiele und interaktive Simulationen. Sie abstrahiert die Steuerung von 2D-Bewegungen (oben, unten, links, rechts) in ein konsistentes <code>[x, y]</code>-Vektorformat. Der kontinuierliche Polling-Mechanismus via <code>setInterval</code> ermöglicht eine flüssige, reaktionsschnelle Steuerung, ohne dass die Anwendungslogik komplexe Zustandsautomaten für die Richtungssteuerung implementieren muss.</li>
+            <li><strong>Lokalisierungsunterstützung:</strong> Die Möglichkeit, Tastatur-Layouts zu wechseln und neue hinzuzufügen, ist ein wichtiges Merkmal für die internationale Anwendbarkeit.</li>
+            <li><strong>Laufzeitkonfiguration der Bewegungssteuerung:</strong> Eine neue Einstellungen-UI kapselt <code>sanitizeKeyBindings</code>, <code>cloneKeyBindings</code> und <code>applyCustomKeyBindings()</code>, damit Spieler ihre bevorzugten Tasten per Klick aufnehmen können. Die Auswahl wird in <code>localStorage</code> persistiert und unmittelbar via KeyboardJS-Achsenbindung aktiv, ohne das Spiel neu zu starten.</li>
+        </ul>
+
+        <h3>7.2. Labyrinthgenerierung</h3>
+        <ul>
+            <li><strong>Einfache, rekursive Backtracking-Implementierung:</strong> Während der Algorithmus selbst nicht neu ist, liegt die Stärke in seiner klaren und prägnanten Implementierung. Das rekursive Backtracking erzeugt "perfekte" Labyrinthe (keine Schleifen, alle Bereiche erreichbar) und ist für seine Fähigkeit bekannt, Labyrinthe mit langen, gewundenen Pfaden zu erzeugen, die oft als herausfordernder empfunden werden.</li>
+            <li><strong>Direkte Anwendbarkeit:</strong> Die Funktion ist als reiner Datenmodell-Generator konzipiert, der ein einfaches Boolean-Array zurückgibt. Diese Entkopplung von Generierungslogik und Rendering-Logik fördert die Flexibilität und Wiederverwendbarkeit in verschiedenen Rendering-Kontexten (Canvas, SVG, DOM).</li>
+        </ul>
+
+        <!-- 8. Zukünftige Arbeit und Ausblick -->
+        <h2 class="section-title">8. Zukünftige Arbeit und Ausblick</h2>
+        <p>Die vorgestellten Komponenten bieten eine solide Grundlage für zukünftige Entwicklungen und haben Potenzial in verschiedenen Anwendungsbereichen.</p>
+
+        <h3>8.1. KeyboardJS</h3>
+        <ul>
+            <li><strong>Erweiterte Lokalisierung:</strong> Die Unterstützung für weitere Tastaturlayouts (z.B. Deutsch, Französisch) könnte durch Community-Beiträge oder die Integration externer Daten erweitert werden.</li>
+            <li><strong>Modulare Ereignisbehandlung:</strong> Eine Option zur Deaktivierung der Standard-Ereignisverarbeitung (<code>preventDefault</code>, <code>stopPropagation</code>) für bestimmte Bindungen könnte hinzugefügt werden, um mehr Flexibilität zu bieten.</li>
+            <li><strong>Unterstützung für Gamepads/Joysticks:</strong> Eine Erweiterung der <code>bindAxis</code>-Funktionalität auf Gamepad-Eingaben würde die Bibliothek für eine breitere Palette von interaktiven Anwendungen noch attraktiver machen.</li>
+            <li><strong>Konfigurierbare Priorisierung:</strong> Eine API, die es Entwicklern ermöglicht, die Priorität von Tastenkombinations-Bindungen explizit zu steuern, könnte nützlich sein.</li>
+            <li><strong>Performance-Optimierungen:</strong> Für extrem leistungskritische Anwendungen könnten die <code>indexOf</code>-Aufrufe in <code>activeKeys</code> und <code>spentKeys</code> durch Set-ähnliche Datenstrukturen (z.B. <code>Map</code> oder <code>Set</code> in ES6) ersetzt werden, um die Laufzeitkomplexität zu verbessern.</li>
+        </ul>
+
+        <h3>8.2. Labyrinthgenerierung</h3>
+        <ul>
+            <li><strong>Varianten des Algorithmus:</strong> Implementierung weiterer Labyrinthgenerierungs-Algorithmen (z.B. Prim's, Kruskal's, Eller's) könnte eine größere Vielfalt an Labyrinthtypen ermöglichen.</li>
+            <li><strong>Zusätzliche Features:</strong> Funktionen zur Bestimmung des Start- und Endpunkts, zur Lösung des Labyrinths oder zur Generierung von Labyrinthen mit bestimmten Eigenschaften (z.B. längster Pfad, bestimmte Anzahl von Sackgassen) wären wertvolle Ergänzungen.</li>
+            <li><strong>Nicht-quadratische Labyrinthe:</strong> Die Erweiterung auf andere Topologien wie hexagonale oder dreidimensionale Labyrinthe würde neue Anwendungsfelder erschließen.</li>
+            <li><strong>Visualisierungshilfen:</strong> Obwohl die Generierung und Visualisierung getrennt sind, könnten Hilfsfunktionen zur einfachen Darstellung des generierten Labyrinths (z.B. auf einem HTML Canvas) bereitgestellt werden.</li>
+        </ul>
+
+        <h3>8.3. Langfristige Vision</h3>
+        <p>Die langfristige Vision ist die Schaffung einer umfassenden Suite von JavaScript-Modulen für interaktive Webanwendungen, die von der Eingabeverarbeitung bis zur prozeduralen Inhaltsgenerierung reicht. Dies könnte die Grundlage für browserbasierte Spiele-Engines, interaktive Lernplattformen oder Simulationswerkzeuge bilden. Die modulare Natur ermöglicht es, diese Komponenten als Bausteine für komplexe und dynamische Web-Erlebnisse zu nutzen.</p>
+
+        <!-- 9. Fazit -->
+        <h2 class="section-title">9. Fazit</h2>
+        <p>Dieses Whitepaper hat zwei wesentliche JavaScript-Komponenten vorgestellt: KeyboardJS, eine Bibliothek zur erweiterten Tastaturinteraktion, und ein Modul zur Generierung quadratischer Labyrinthe. KeyboardJS zeichnet sich durch seine robuste, plattformübergreifende Tastaturereignisbehandlung, die intelligente Verwaltung von Tastenkombinationen mit Priorisierung und das innovative Konzept der Achsen-Bindungen aus. Diese Funktionen vereinfachen die Entwicklung komplexer Benutzereingaben in Webanwendungen erheblich.</p>
+        <p>Der Labyrinthgenerator bietet eine effiziente und zuverlässige Implementierung des rekursiven Backtracking-Algorithmus, der die prozedurale Generierung von perfekten Labyrinthen ermöglicht. Beide Module sind modular, leichtgewichtig und darauf ausgelegt, Entwicklern leistungsstarke Werkzeuge für die Erstellung dynamischer und interaktiver Webanwendungen an die Hand zu geben.</p>
+        <p>Die Kombination dieser Technologien eröffnet vielfältige Möglichkeiten, von browserbasierten Spielen und interaktiven Lernumgebungen bis hin zu kreativen Tools, die eine präzise Steuerung und dynamisch generierte Inhalte erfordern. Die vorgestellten Komponenten sind ein Beweis für die Leistungsfähigkeit von JavaScript im modernen Web und bieten eine solide Basis für zukünftige Innovationen im Bereich der interaktiven Webentwicklung.</p>
+
+        <!-- 10. Anhang (Referenzen und Glossar) -->
+        <h2 class="section-title">10. Anhang</h2>
+
+        <h3>10.1. Referenzen und Quellen</h3>
+        <ul>
+            <li><strong>KeyboardJS:</strong> Robert William Hurst. Ursprüngliche Quelle auf GitHub: <a href="https://github.com/RobertWHurst/KeyboardJS" target="_blank">https://github.com/RobertWHurst/KeyboardJS</a>. Lizenz: BSD License (<a href="https://raw.github.com/RobertWHurst/KeyboardJS/master/license.txt" target="_blank">license.txt</a>).</li>
+            <li><strong>Labyrinthgenerierung:</strong> Der rekursive Backtracking-Algorithmus ist ein Standardalgorithmus in der Graphentheorie und prozeduralen Generierung. Keine spezifische externe Bibliothek verwendet.</li>
+            <li><strong>JavaScript Polyfills:</strong> Standard-Webtechnologien für Cross-Browser-Kompatibilität.</li>
+        </ul>
+
+        <h3>10.2. Glossar</h3>
+        <ul>
+            <li><strong>AMD (Asynchronous Module Definition):</strong> Ein Standard für die modulare Definition von JavaScript-Code, der asynchron geladen werden kann.</li>
+            <li><strong>API (Application Programming Interface):</strong> Eine Schnittstelle, die es Softwarekomponenten ermöglicht, miteinander zu interagieren.</li>
+            <li><strong>Achsen-Bindung:</strong> Eine spezielle Tastatur-Bindung, die mehrere Tasten (z.B. für oben, unten, links, rechts) zu einer kontinuierlichen 2D-Bewegungsachse zusammenfasst.</li>
+            <li><strong>Callback-Funktion:</strong> Eine Funktion, die an ein Ereignis gebunden ist und aufgerufen wird, wenn dieses Ereignis eintritt.</li>
+            <li><strong>Cross-Browser-Kompatibilität:</strong> Die Fähigkeit einer Webanwendung oder Bibliothek, in verschiedenen Webbrowsern konsistent zu funktionieren.</li>
+            <li><strong><code>keyCode</code>:</strong> Ein numerischer Wert, der eine Taste auf der Tastatur identifiziert, wie er von älteren Browser-Ereignisobjekten zurückgegeben wird.</li>
+            <li><strong>Lokalisierung (Locale):</strong> Die Anpassung einer Software an die sprachlichen, kulturellen und technischen Anforderungen einer bestimmten Region oder Sprache.</li>
+            <li><strong>Polyfill:</strong> Ein Stück Code, das eine moderne Funktionalität in älteren Browsern bereitstellt, die diese nativ nicht unterstützen.</li>
+            <li><strong>Prozedurale Generierung:</strong> Die Erstellung von Daten (z.B. Labyrinthen, Landschaften) durch Algorithmen anstatt durch manuelle Erstellung.</li>
+            <li><strong>Rekursives Backtracking:</strong> Ein Algorithmus zur Labyrinthgenerierung, der zufällig Pfade erkundet und bei Sackgassen zu früheren Verzweigungen zurückkehrt.</li>
+            <li><strong>"Spent Keys":</strong> Ein Konzept in KeyboardJS, bei dem Tasten, die bereits eine Tastenkombination ausgelöst haben, für andere, gleichzeitig mögliche Kombinationen blockiert werden, um Konflikte zu vermeiden.</li>
+        </ul>
+    </div>
+</body>
+</html>
